@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ApiTaskApp.Models;
 using ApiTaskApp.Context;
 using Task = ApiTaskApp.Models.Task;
+using ApiTaskApp.DTOs.Task;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -38,30 +39,20 @@ public class TasksController : ControllerBase
     // PUT: api/Task/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTask(int? id, Task task)
+    public async Task<IActionResult> PutTask(int? id, UpdateTaskDto updateTaskDto)
     {
-        if (id != task.Id)
+        var task = await _context.Tasks.FindAsync(id);
+
+        if (task == null)
         {
-            return BadRequest();
+            return NotFound();
         }
 
-        _context.Entry(task).State = EntityState.Modified;
+        task.Title = updateTaskDto.Title;
+        task.Description = updateTaskDto.Description;
+        task.Priority = updateTaskDto.Priority;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!TaskExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -69,8 +60,15 @@ public class TasksController : ControllerBase
     // POST: api/Task
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Task>> PostTask(Task task)
+    public async Task<ActionResult<Task>> PostTask(CreateTaskDto createTaskDto)
     {
+        var task = new Task
+        {
+            Title = createTaskDto.Title,
+            Description = createTaskDto.Description,
+            Priority = createTaskDto.Priority
+        };
+
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync();
 
