@@ -24,7 +24,7 @@ public class TasksController : ControllerBase
 
     // GET: api/Task/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Task>> GetTask(int id)
+    public async Task<ActionResult<Task>> GetTaskId(int id)
     {
         var task = await _context.Tasks.FindAsync(id);
 
@@ -39,7 +39,7 @@ public class TasksController : ControllerBase
     // PUT: api/Task/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTask(int? id, UpdateTaskDto updateTaskDto)
+    public async Task<IActionResult> UpdateTask(int id, UpdateTaskDto updateTaskDto)
     {
         var task = await _context.Tasks.FindAsync(id);
 
@@ -60,7 +60,7 @@ public class TasksController : ControllerBase
     // POST: api/Task
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Task>> PostTask(CreateTaskDto createTaskDto)
+    public async Task<ActionResult<Task>> CreateTask(CreateTaskDto createTaskDto)
     {
         var task = new Task
         {
@@ -77,7 +77,7 @@ public class TasksController : ControllerBase
 
     // DELETE: api/Task/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteTask(int? id)
+    public async Task<IActionResult> DeleteTask(int id)
     {
         var task = await _context.Tasks.FindAsync(id);
         if (task == null)
@@ -91,7 +91,7 @@ public class TasksController : ControllerBase
         return NoContent();
     }
 
-    private bool TaskExists(int? id)
+    private bool TaskExists(int id)
     {
         return _context.Tasks.Any(e => e.Id == id);
     }
