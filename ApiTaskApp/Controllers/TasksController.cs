@@ -4,6 +4,7 @@ using ApiTaskApp.Models;
 using ApiTaskApp.Context;
 using Task = ApiTaskApp.Models.Task;
 using ApiTaskApp.DTOs.Task;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -17,21 +18,39 @@ public class TasksController : ControllerBase
 
     // GET: api/Task
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Task>>> GetTask()
+    public async Task<ActionResult<IEnumerable<ResponseTaskDto>>> GetTask()
     {
-        return await _context.Tasks.ToListAsync();
+        var tasks = await _context.Tasks.Select(t => new ResponseTaskDto
+        {
+            Id = t.Id,
+            Title = t.Title,
+            Description = t.Description,
+            Priority = t.Priority,
+            CreationDate = t.CreationDate
+
+        }).ToListAsync();
+        return Ok(tasks);
     }
 
     // GET: api/Task/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Task>> GetTaskId(int id)
+    public async Task<ActionResult<ResponseTaskDto>> GetTaskId(int id)
     {
-        var task = await _context.Tasks.FindAsync(id);
+        var taskId = await _context.Tasks.FindAsync(id);
 
-        if (task == null)
+        if (taskId == null)
         {
             return NotFound();
         }
+
+        var task = new ResponseTaskDto
+        {
+            Id = taskId.Id,
+            Title = taskId.Title,
+            Description = taskId.Description,
+            Priority = taskId.Priority,
+            CreationDate = taskId.CreationDate
+        };
 
         return task;
     }
@@ -60,7 +79,7 @@ public class TasksController : ControllerBase
     // POST: api/Task
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Task>> CreateTask(CreateTaskDto createTaskDto)
+    public async Task<ActionResult<ResponseTaskDto>> CreateTask(CreateTaskDto createTaskDto)
     {
         var task = new Task
         {
@@ -72,7 +91,16 @@ public class TasksController : ControllerBase
         _context.Tasks.Add(task);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetTask", new { id = task.Id }, task);
+        var responseTaskDto = new ResponseTaskDto
+        {
+            Id = task.Id,
+            Title = task.Title,
+            Description = task.Description,
+            Priority = task.Priority,
+            CreationDate = task.CreationDate
+        };
+
+        return CreatedAtAction("GetTaskId", new { id = task.Id }, responseTaskDto);
     }
 
     // DELETE: api/Task/5
