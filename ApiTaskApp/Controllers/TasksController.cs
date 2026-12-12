@@ -17,6 +17,10 @@ public class TasksController : ControllerBase
     }
 
     // GET: api/Task
+    /// <summary>
+    ///  Get all tasks.
+    /// </summary>
+    /// <returns></returns>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ResponseTaskDto>>> GetTask()
     {
@@ -33,6 +37,9 @@ public class TasksController : ControllerBase
     }
 
     // GET: api/Task/5
+    /// <summary>
+    /// Gets a task by its ID.
+    /// </summary>
     [HttpGet("{id}")]
     public async Task<ActionResult<ResponseTaskDto>> GetTaskId(int id)
     {
@@ -56,7 +63,12 @@ public class TasksController : ControllerBase
     }
 
     // PUT: api/Task/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    /// <summary>
+    /// Updates a task by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="updateTaskDto"></param>
+    /// <returns></returns>
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateTask(int id, UpdateTaskDto updateTaskDto)
     {
@@ -77,7 +89,11 @@ public class TasksController : ControllerBase
     }
 
     // POST: api/Task
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    /// <summary>
+    /// Creates a new task.
+    /// </summary>
+    /// <param name="createTaskDto"></param>
+    /// <returns></returns>
     [HttpPost]
     public async Task<ActionResult<ResponseTaskDto>> CreateTask(CreateTaskDto createTaskDto)
     {
@@ -104,6 +120,11 @@ public class TasksController : ControllerBase
     }
 
     // DELETE: api/Task/5
+    /// <summary>
+    /// Deletes a task by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTask(int id)
     {
@@ -119,6 +140,11 @@ public class TasksController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Verifies if a task exists by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
     private bool TaskExists(int id)
     {
         return _context.Tasks.Any(e => e.Id == id);
