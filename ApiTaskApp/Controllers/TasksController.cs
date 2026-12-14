@@ -5,15 +5,18 @@ using ApiTaskApp.Context;
 using Task = ApiTaskApp.Models.Task;
 using ApiTaskApp.DTOs.Task;
 using Microsoft.AspNetCore.Http.HttpResults;
+using ApiTaskApp.Service.Task;
 
 [Route("api/[controller]")]
 [ApiController]
 public class TasksController : ControllerBase
 {
     private readonly AppDbContext _context;
-    public TasksController(AppDbContext context)
+    private readonly TaskService _taskService;
+    public TasksController(AppDbContext context, TaskService taskService)
     {
         _context = context;
+        _taskService = taskService;
     }
 
     // GET: api/Task
