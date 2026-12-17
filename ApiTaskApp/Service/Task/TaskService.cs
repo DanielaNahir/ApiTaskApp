@@ -1,11 +1,12 @@
 ﻿using ApiTaskApp.Context;
 using ApiTaskApp.DTOs.Task;
+using ApiTaskApp.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TaskEntity = ApiTaskApp.Models.Task;
 
 namespace ApiTaskApp.Service.Task
 {
-    public class TaskService
+    public class TaskService : ITaskService
     {
         private readonly AppDbContext _context;
         public TaskService(AppDbContext appDbContext)

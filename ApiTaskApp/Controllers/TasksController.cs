@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using ApiTaskApp.DTOs.Task;
 using ApiTaskApp.Service.Task;
+using ApiTaskApp.Interfaces;
 
 [Route("api/[controller]")]
 [ApiController]
 public class TasksController : ControllerBase
 {
-    private readonly TaskService _taskService;
-    public TasksController(TaskService taskService)
+    private readonly ITaskService _taskService;
+    public TasksController(ITaskService taskService)
     {
         _taskService = taskService;
     }

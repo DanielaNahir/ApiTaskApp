@@ -1,4 +1,5 @@
 
+using ApiTaskApp.Interfaces;
 using ApiTaskApp.Service.Task;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ namespace ApiTaskApp
             // Add services to the container.
             var connectionString = builder.Configuration.GetConnectionString("Connection");
             builder.Services.AddDbContext<Context.AppDbContext>(options => options.UseSqlServer(connectionString));
-            builder.Services.AddScoped<TaskService>();
+            builder.Services.AddScoped<ITaskService, TaskService>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
