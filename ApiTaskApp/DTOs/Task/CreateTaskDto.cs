@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ApiTaskApp.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace ApiTaskApp.DTOs.Task
 {
@@ -13,6 +14,7 @@ namespace ApiTaskApp.DTOs.Task
         public string Description { get; set; }
 
         [Required]
-        public string Priority { get; set; }
+        [EnumDataType(typeof(Priority))]
+        public Priority Priority { get; set; }
     }
 }
