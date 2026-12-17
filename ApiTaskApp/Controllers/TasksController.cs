@@ -1,21 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ApiTaskApp.Models;
-using ApiTaskApp.Context;
-using Task = ApiTaskApp.Models.Task;
 using ApiTaskApp.DTOs.Task;
-using Microsoft.AspNetCore.Http.HttpResults;
 using ApiTaskApp.Service.Task;
 
 [Route("api/[controller]")]
 [ApiController]
 public class TasksController : ControllerBase
 {
-    private readonly AppDbContext _context;
     private readonly TaskService _taskService;
-    public TasksController(AppDbContext context, TaskService taskService)
+    public TasksController(TaskService taskService)
     {
-        _context = context;
         _taskService = taskService;
     }
 
@@ -27,15 +20,7 @@ public class TasksController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ResponseTaskDto>>> GetTask()
     {
-        var tasks = await _context.Tasks.Select(t => new ResponseTaskDto
-        {
-            Id = t.Id,
-            Title = t.Title,
-            Description = t.Description,
-            Priority = t.Priority,
-            CreationDate = t.CreationDate
-
-        }).ToListAsync();
+        var tasks = await _taskService.GetAllTask();
         return Ok(tasks);
     }
 
@@ -46,23 +31,14 @@ public class TasksController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ResponseTaskDto>> GetTaskId(int id)
     {
-        var taskId = await _context.Tasks.FindAsync(id);
+        var task = await _taskService.GetTaskId(id);
 
-        if (taskId == null)
+        if (task == null)
         {
             return NotFound();
         }
 
-        var task = new ResponseTaskDto
-        {
-            Id = taskId.Id,
-            Title = taskId.Title,
-            Description = taskId.Description,
-            Priority = taskId.Priority,
-            CreationDate = taskId.CreationDate
-        };
-
-        return task;
+        return Ok(task);
     }
 
     // PUT: api/Task/5
@@ -73,22 +49,16 @@ public class TasksController : ControllerBase
     /// <param name="updateTaskDto"></param>
     /// <returns></returns>
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateTask(int id, UpdateTaskDto updateTaskDto)
+    public async Task<ActionResult<ResponseTaskDto>> UpdateTask(int id, UpdateTaskDto updateTaskDto)
     {
-        var task = await _context.Tasks.FindAsync(id);
+        var task = await _taskService.UpdateTask(id, updateTaskDto);
 
         if (task == null)
         {
             return NotFound();
         }
 
-        task.Title = updateTaskDto.Title;
-        task.Description = updateTaskDto.Description;
-        task.Priority = updateTaskDto.Priority;
-
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Ok(task);
     }
 
     // POST: api/Task
@@ -100,26 +70,9 @@ public class TasksController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ResponseTaskDto>> CreateTask(CreateTaskDto createTaskDto)
     {
-        var task = new Task
-        {
-            Title = createTaskDto.Title,
-            Description = createTaskDto.Description,
-            Priority = createTaskDto.Priority
-        };
+        var task = await _taskService.CreateTask(createTaskDto);
 
-        _context.Tasks.Add(task);
-        await _context.SaveChangesAsync();
-
-        var responseTaskDto = new ResponseTaskDto
-        {
-            Id = task.Id,
-            Title = task.Title,
-            Description = task.Description,
-            Priority = task.Priority,
-            CreationDate = task.CreationDate
-        };
-
-        return CreatedAtAction("GetTaskId", new { id = task.Id }, responseTaskDto);
+        return CreatedAtAction("GetTaskId", new { id = task.Id }, task);
     }
 
     // DELETE: api/Task/5
@@ -131,25 +84,12 @@ public class TasksController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTask(int id)
     {
-        var task = await _context.Tasks.FindAsync(id);
-        if (task == null)
+        var task = await _taskService.DeleteTask(id);
+        if (task == false)
         {
             return NotFound();
         }
 
-        _context.Tasks.Remove(task);
-        await _context.SaveChangesAsync();
-
         return NoContent();
-    }
-
-    /// <summary>
-    /// Verifies if a task exists by its ID.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <returns></returns>
-    private bool TaskExists(int id)
-    {
-        return _context.Tasks.Any(e => e.Id == id);
     }
 }
